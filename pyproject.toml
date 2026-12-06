@@ -1,0 +1,42 @@
+# ---------------------------------------------------------------------------
+# v4-tree-lab project configuration
+#
+# pyproject.toml is the single standard file (PEP 518 / PEP 621) that tells
+# Python tooling how to build and install this project and which packages it
+# depends on. Dependencies are grouped so each phase only installs what it
+# needs; later phases add their own groups here as we reach them.
+# ---------------------------------------------------------------------------
+
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "v4-tree-lab"
+version = "0.1.0"
+description = "Simulator and benchmark of Apache Iceberg v4 Adaptive Metadata Trees versus v3 Avro manifests."
+requires-python = ">=3.12"
+
+# Core runtime dependencies used from Phase 0 onward.
+#   pyarrow  - reads/writes real Parquet files (C++ backend).
+#   fastavro - reads/writes real Avro files (used by Iceberg v1-v3 metadata).
+#
+# Note: the ground-truth Iceberg engine (Spark + JVM Iceberg) runs inside
+# Docker, not in this environment. See docker/docker-compose.yml.
+dependencies = [
+    "pyarrow>=17.0",
+    "fastavro>=1.9",
+]
+
+[project.optional-dependencies]
+# Development tooling: test runner.
+dev = [
+    "pytest>=8.0",
+]
+
+# Source layout: importable code lives under src/v4_tree_lab.
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
