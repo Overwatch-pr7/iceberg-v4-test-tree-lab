@@ -37,7 +37,7 @@ import org.apache.iceberg.metrics.ScanReportParser;
  *
  * <pre>
  *   spark.sql.catalog.lab.metrics-reporter-impl  lab.v4tree.metrics.JsonLinesMetricsReporter
- *   spark.sql.catalog.lab.metrics-reporter.jsonl-path  /results/phase0/iceberg_metrics.jsonl
+ *   spark.sql.catalog.lab.metrics-reporter.jsonl-path  /results/ground_truth/iceberg_metrics.jsonl
  * </pre>
  */
 public class JsonLinesMetricsReporter implements MetricsReporter {

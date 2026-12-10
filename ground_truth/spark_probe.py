@@ -1,4 +1,4 @@
-"""Phase 0, Step 0.3: ground-truth probe on real Spark + JVM Iceberg.
+"""Ground-truth probe: real Spark + JVM Iceberg metadata behavior.
 
 Creates two identical Iceberg tables that differ only in format version
 (v2 and v3) and applies the same deterministic workload to both:
@@ -14,8 +14,8 @@ Creates two identical Iceberg tables that differ only in format version
 Both tables use merge-on-read for row-level operations, which is the mode
 that creates delete files / DVs instead of rewriting data files.
 
-Outputs (written to /results/phase0 inside the container, which is
-results/phase0/ on the host):
+Outputs (written to /results/ground_truth inside the container, which is
+results/ground_truth/ on the host):
     probe_steps.jsonl      one line per operation: timing, snapshot id,
                            catalog pointer, snapshot summary
     iceberg_metrics.jsonl  Iceberg ScanReport / CommitReport JSON lines from
@@ -27,8 +27,8 @@ Every query result is checked against an in-memory reference model of the
 data, and v2 results must equal v3 results. Any mismatch fails the run.
 
 Run inside the container:
-    docker compose exec spark spark-submit /lab/phase0_ground_truth/spark_probe.py
-    docker compose exec spark spark-submit /lab/phase0_ground_truth/spark_probe.py --seed 7 --appends 150
+    docker compose exec spark spark-submit /lab/ground_truth/spark_probe.py
+    docker compose exec spark spark-submit /lab/ground_truth/spark_probe.py --seed 7 --appends 150
 """
 
 from __future__ import annotations
@@ -353,12 +353,12 @@ def table_properties(spark: SparkSession, full_name: str) -> dict[str, str]:
 # Entry point
 # ---------------------------------------------------------------------------
 def parse_args() -> ProbeConfig:
-    parser = argparse.ArgumentParser(description="Phase 0 Spark + JVM Iceberg ground-truth probe")
+    parser = argparse.ArgumentParser(description="Spark + JVM Iceberg ground-truth probe")
     parser.add_argument("--seed", type=int, default=42, help="RNG seed for the workload")
     parser.add_argument("--appends", type=int, default=50, help="number of small append commits")
     parser.add_argument("--rows-per-append", type=int, default=20, help="rows per append commit")
     parser.add_argument("--format-versions", default="2,3", help="comma-separated, e.g. 2,3")
-    parser.add_argument("--output-dir", default="/results/phase0", help="output directory")
+    parser.add_argument("--output-dir", default="/results/ground_truth", help="output directory")
     args = parser.parse_args()
     return ProbeConfig(
         seed=args.seed,
@@ -381,7 +381,7 @@ def main() -> None:
 
     # Register our Java metrics reporter on the "lab" catalog for this run only.
     spark = (
-        SparkSession.builder.appName("v4lab-phase0-probe")
+        SparkSession.builder.appName("v4lab-ground-truth-probe")
         .config("spark.sql.catalog.lab.metrics-reporter-impl", REPORTER_CLASS)
         .config("spark.sql.catalog.lab.metrics-reporter.jsonl-path", str(metrics_path))
         .getOrCreate()

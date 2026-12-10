@@ -11,7 +11,7 @@ Run inside the container:
     docker compose exec spark spark-submit /lab/docker/smoke_test.py [--keep]
 
 By default the test table is dropped with PURGE at the end, leaving the
-warehouse empty for Phase 0 experiments. Pass --keep to leave it in place
+warehouse empty for ground-truth experiments. Pass --keep to leave it in place
 for manual inspection.
 """
 

@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-# v4-tree-lab local lakehouse stack (Phase 0).
+# v4-tree-lab local lakehouse stack (Spark + JVM Iceberg ground truth).
 #
 # One long-running container with Spark 4.1 + JVM Iceberg 1.12.0. Jobs are
 # submitted into it with `docker compose exec`. The catalog is Iceberg's
@@ -13,7 +13,7 @@
 #   docker compose down -v                           # stop and delete catalog volume
 #
 # Note: if the catalog volume is deleted, also clear
-# phase0_ground_truth/warehouse/ so tables and pointers stay consistent.
+# ground_truth/warehouse/ so tables and pointers stay consistent.
 # ---------------------------------------------------------------------------
 
 name: v4-tree-lab
@@ -37,7 +37,7 @@ services:
     volumes:
       # Iceberg warehouse on the host, so real metadata files can be
       # inspected directly from Windows with fastavro / pyarrow.
-      - ../phase0_ground_truth/warehouse:/warehouse
+      - ../ground_truth/warehouse:/warehouse
       # Experiment outputs (step logs, Iceberg metrics JSON lines).
       - ../results:/results
       # SQLite catalog in a Docker-managed volume. SQLite relies on file

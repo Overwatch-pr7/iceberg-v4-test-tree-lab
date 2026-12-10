@@ -3,8 +3,8 @@
 #
 # pyproject.toml is the single standard file (PEP 518 / PEP 621) that tells
 # Python tooling how to build and install this project and which packages it
-# depends on. Dependencies are grouped so each phase only installs what it
-# needs; later phases add their own groups here as we reach them.
+# depends on. Dependencies are grouped by purpose and added only when the
+# code that needs them is written.
 # ---------------------------------------------------------------------------
 
 [build-system]
@@ -17,7 +17,7 @@ version = "0.1.0"
 description = "Simulator and benchmark of Apache Iceberg v4 Adaptive Metadata Trees versus v3 Avro manifests."
 requires-python = ">=3.12"
 
-# Core runtime dependencies used from Phase 0 onward.
+# Core runtime dependencies.
 #   pyarrow  - reads/writes real Parquet files (C++ backend).
 #   fastavro - reads/writes real Avro files (used by Iceberg v1-v3 metadata).
 #
