@@ -15,3 +15,4 @@ phase0_ground_truth/warehouse/
 # Large generated experiment outputs
 results/traces/
 results/runs/
+results/phase0/

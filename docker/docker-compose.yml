@@ -1,0 +1,50 @@
+# ---------------------------------------------------------------------------
+# v4-tree-lab local lakehouse stack (Phase 0).
+#
+# One long-running container with Spark 4.1 + JVM Iceberg 1.12.0. Jobs are
+# submitted into it with `docker compose exec`. The catalog is Iceberg's
+# JdbcCatalog on SQLite, so every metadata file is written by Iceberg 1.12.0.
+#
+# Usage (run from the docker/ folder):
+#   docker compose up -d --build                     # build image, start container
+#   docker compose exec spark spark-submit /lab/docker/smoke_test.py
+#   docker compose exec spark spark-sql              # interactive SQL shell
+#   docker compose down                              # stop (keeps catalog volume)
+#   docker compose down -v                           # stop and delete catalog volume
+#
+# Note: if the catalog volume is deleted, also clear
+# phase0_ground_truth/warehouse/ so tables and pointers stay consistent.
+# ---------------------------------------------------------------------------
+
+name: v4-tree-lab
+
+services:
+  spark:
+    build:
+      context: ./spark
+    image: v4-tree-lab/spark-iceberg:spark4.1.4-iceberg1.12.0
+    container_name: v4lab-spark
+
+    # Keep the container alive without running Spark; each experiment is
+    # started explicitly via `docker compose exec`. init: true adds a tiny
+    # init process so stop signals are handled cleanly.
+    entrypoint: ["sleep", "infinity"]
+    init: true
+
+    ports:
+      - "4040:4040"   # Spark web UI (available while a job runs)
+
+    volumes:
+      # Iceberg warehouse on the host, so real metadata files can be
+      # inspected directly from Windows with fastavro / pyarrow.
+      - ../phase0_ground_truth/warehouse:/warehouse
+      # Experiment outputs (step logs, Iceberg metrics JSON lines).
+      - ../results:/results
+      # SQLite catalog in a Docker-managed volume. SQLite relies on file
+      # locking, which is unreliable on Windows host bind mounts.
+      - catalog-db:/catalog
+      # Project source, read-only, so scripts can be run from /lab.
+      - ..:/lab:ro
+
+volumes:
+  catalog-db:

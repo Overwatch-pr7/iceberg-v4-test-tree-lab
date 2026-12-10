@@ -1,0 +1,9 @@
+# Normalize line endings. Files consumed inside Linux containers must use LF,
+# otherwise a trailing carriage return can break shell scripts and configs.
+* text=auto eol=lf
+
+# Binary formats produced by experiments.
+*.parquet binary
+*.avro    binary
+*.puffin  binary
+*.db      binary
